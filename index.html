@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fanpage Mudlaff</title>
+
+<style>
+:root{
+  --bg1:#ff69b4; --bg2:#ff1493; --text:#fff; --card:rgba(255,255,255,.12); --accent:hotpink;
+}
+body.dark{
+  --bg1:#0f172a; --bg2:#020617; --text:#e5e7eb; --card:rgba(255,255,255,.08); --accent:#22d3ee;
+}
+body{
+  margin:0; font-family:Arial; color:var(--text); text-align:center; overflow-x:hidden;
+  background:linear-gradient(180deg,var(--bg1),var(--bg2));
+}
+.container{max-width:900px;margin:0 auto;padding:20px}
+.card{background:var(--card); backdrop-filter: blur(10px); border-radius:16px; padding:16px; box-shadow:0 0 20px rgba(0,0,0,.2)}
+
+h1{font-size:42px; text-shadow:0 0 10px #fff,0 0 25px var(--accent)}
+
+.rotate{width:220px; animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.moving{position:fixed; bottom:20px; width:160px; animation:move 6s infinite alternate}
+@keyframes move{from{left:0}to{left:calc(100% - 160px)}}
+
+/* neon buttons */
+.btn{margin:8px; padding:12px 20px; border-radius:14px; cursor:pointer; border:2px solid var(--accent);
+ background:#000; color:var(--accent); text-shadow:0 0 8px var(--accent); box-shadow:0 0 12px var(--accent);
+ transition:.2s}
+.btn:hover{background:var(--accent); color:#fff; box-shadow:0 0 30px var(--accent)}
+.btn.green{border-color:#22c55e; color:#22c55e; box-shadow:0 0 14px #22c55e}
+.btn.red{border-color:#ef4444; color:#ef4444; box-shadow:0 0 14px #ef4444}
+
+/* kawaii click */
+.kawaii{position:fixed; pointer-events:none; font-size:22px; animation:pop 0.9s ease forwards}
+@keyframes pop{0%{transform:scale(.5);opacity:1}100%{transform:translateY(-80px) scale(1.4);opacity:0}}
+
+/* comments */
+input,textarea{width:100%; padding:10px; border-radius:10px; border:none; margin:6px 0}
+.comment{background:var(--card); padding:10px; border-radius:10px; margin:6px 0; text-align:left}
+
+.counter{font-size:18px; margin-top:10px}
+.toggle{position:fixed; top:10px; right:10px}
+</style>
+</head>
+<body>
+
+<div class="toggle">
+  <button class="btn" onclick="toggleMode()">🌙/☀️</button>
+</div>
+
+<div class="container">
+  <h1>Fanpage Mudlaff</h1>
+
+  <div class="card">
+    <p>🔥 Kochamy mudlaffa ❤️</p>
+    <p>Najlepszy tiktoker na świecie!</p>
+    <p>Śmieszny, kreatywny i zawsze poprawia humor 😎✨</p>
+
+    <img src="1.jpg" class="rotate">
+  </div>
+
+  <div class="card">
+    <audio controls>
+      <source src="O tak.mp3" type="audio/mpeg">
+    </audio>
+
+    <br>
+    <button id="followBtn" class="btn" onclick="follow()">+ Follow</button>
+    <button class="btn red" onclick="like(event)">❤️ Like</button>
+
+    <div class="counter">Fani: <span id="fans">0</span></div>
+    <div class="counter">Odwiedziny: <span id="views">0</span></div>
+  </div>
+
+  <div class="card">
+    <h3>Komentarze 💬</h3>
+    <input id="nick" placeholder="Twój nick">
+    <textarea id="tekst" placeholder="Napisz komentarz..."></textarea>
+    <button class="btn" onclick="addComment()">Dodaj</button>
+    <div id="comments"></div>
+  </div>
+</div>
+
+<img src="2.jpg" class="moving">
+
+<script>
+// DARK MODE
+function toggleMode(){document.body.classList.toggle('dark')}
+
+// FAN + LIKE
+let fanCount=0;
+function follow(){
+  const b=document.getElementById('followBtn');
+  b.innerText='✔ Obserwujesz'; b.classList.add('green');
+  fanCount++; updateFans();
+}
+function like(e){
+  fanCount++; updateFans(); kawaii(e);
+}
+function updateFans(){document.getElementById('fans').innerText=fanCount}
+
+// KAWAII EFFECT
+function kawaii(e){
+  const el=document.createElement('div'); el.className='kawaii'; el.innerText='💖';
+  el.style.left=(e.clientX)+'px'; el.style.top=(e.clientY)+'px';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),900);
+}
+
+// VIEWS (localStorage)
+let views=localStorage.getItem('views')||0;
+views++; localStorage.setItem('views',views);
+document.getElementById('views').innerText=views;
+
+// COMMENTS (localStorage)
+function addComment(){
+  const n=document.getElementById('nick').value||'Anon';
+  const t=document.getElementById('tekst').value;
+  if(!t) return;
+  const list=JSON.parse(localStorage.getItem('comments')||'[]');
+  list.push({n,t}); localStorage.setItem('comments',JSON.stringify(list));
+  document.getElementById('tekst').value=''; renderComments();
+}
+function renderComments(){
+  const list=JSON.parse(localStorage.getItem('comments')||'[]');
+  const box=document.getElementById('comments'); box.innerHTML='';
+  list.slice().reverse().forEach(c=>{
+    const d=document.createElement('div'); d.className='comment';
+    d.innerHTML='<b>'+c.n+':</b> '+c.t; box.appendChild(d);
+  });
+}
+renderComments();
+</script>
+
+</body>
+</html>
